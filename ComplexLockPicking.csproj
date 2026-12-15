@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>netstandard2.1</TargetFramework>
+        <LangVersion>latest</LangVersion>
+        <Authors>koki</Authors>
+        <Version>1.0.0</Version>
+
+        <BepInExPluginGuid>com.koki.complexlockpicking</BepInExPluginGuid>
+        <BepInExPluginName>Complex Lock Picking</BepInExPluginName>
+        <RootNamespace>ComplexLockPicking</RootNamespace>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <GameManagedDir>/mnt/hdd/SteamLibrary/steamapps/common/Casualties Unknown/CasualtiesUnknown_Data/Managed</GameManagedDir>
+        <BepInExPluginDir>/mnt/hdd/apps/gale/casualties-unknown/profiles/Default/BepInEx/plugins/</BepInExPluginDir>
+        <DevPluginDir>$(BepInExPluginDir)/DEVELOPMENT-BUILD-$(BepInExPluginName)</DevPluginDir>
+        <ThunderstoreDir>$(MSBuildProjectDirectory)/.thunderstore</ThunderstoreDir>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all"/>
+        <PackageReference Include="BepInEx.Core" Version="5.*" ExcludeAssets="runtime"/>
+        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.*" PrivateAssets="all"/>
+        <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*"/>
+        <PackageReference Include="UnityEngine.Modules" Version="2022.3.62" IncludeAssets="compile" PrivateAssets="all"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Include="$(GameManagedDir)/Assembly-CSharp.dll" Publicize="true"/>
+    </ItemGroup>
+
+    <!-- debug symbols for hot reload -->
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+        <DebugType>embedded</DebugType>
+    </PropertyGroup>
+
+    <Target Name="DeployDebug" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug'">
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DevPluginDir)"/>
+    </Target>
+
+    <Target Name="ThunderstorePackage" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' Or '$(Configuration)' == 'Build'">
+        <PropertyGroup>
+            <DistDir>$(ThunderstoreDir)/dist</DistDir>
+            <TcliAction Condition="'$(Configuration)' == 'Release'">publish</TcliAction>
+            <TcliAction Condition="'$(Configuration)' == 'Build'">build</TcliAction>
+        </PropertyGroup>
+
+        <RemoveDir Condition="Exists('$(DistDir)')" Directories="$(DistDir)"/>
+        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DistDir)"/>
+
+        <Exec Command="tcli $(TcliAction) --config-path &quot;$(ThunderstoreDir)/thunderstore.toml&quot; --package-version $(Version)"/>
+    </Target>
+
+</Project>
