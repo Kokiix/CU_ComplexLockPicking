@@ -13,7 +13,7 @@
 
     <PropertyGroup>
         <GameManagedDir>/mnt/hdd/SteamLibrary/steamapps/common/Casualties Unknown/CasualtiesUnknown_Data/Managed</GameManagedDir>
-        <BepInExPluginDir>/mnt/hdd/apps/gale/casualties-unknown/profiles/Default/BepInEx/plugins/</BepInExPluginDir>
+        <BepInExPluginDir>/mnt/hdd/apps/gale/casualties-unknown/profiles/Default/BepInEx/plugins/dev</BepInExPluginDir>
         <DevPluginDir>$(BepInExPluginDir)/DEVELOPMENT-BUILD-$(BepInExPluginName)</DevPluginDir>
         <ThunderstoreDir>$(MSBuildProjectDirectory)/.thunderstore</ThunderstoreDir>
     </PropertyGroup>
@@ -28,6 +28,8 @@
 
     <ItemGroup>
         <Reference Include="$(GameManagedDir)/Assembly-CSharp.dll" Publicize="true"/>
+
+        <Reference Include="$(GameManagedDir)/UnityEngine.UI.dll" Publicize="true"/>
     </ItemGroup>
 
     <!-- debug symbols for hot reload -->

@@ -1,0 +1,31 @@
+using System.Collections.Generic;
+using UnityEngine.EventSystems;
+
+namespace ComplexLockPicking.Minigames;
+
+public class StandardLock : Minigame
+{
+    public override void Start()
+    {
+        game.CreateScreen("Special/LockpickMinigame");
+    }
+
+    public override void Update(List<RaycastResult> uiCasts)
+    {
+    }
+
+    public override HandSpriteType HandType()
+    {
+        return HandSpriteType.Point;
+    }
+
+    public override string GuideLocaleString()
+    {
+        return "lockpickMinigameGuide";
+    }
+
+    public override bool NeedsItem()
+    {
+        return false;
+    }
+}

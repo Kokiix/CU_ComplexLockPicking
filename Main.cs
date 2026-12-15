@@ -1,4 +1,5 @@
 using BepInEx;
+using ComplexLockPicking.Minigames;
 using HarmonyLib;
 using UnityEngine;
 
@@ -12,14 +13,20 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
     private void Awake()
     {
         _harmony.PatchAll();
-        Debug.LogError("hello world");
     }
 
     // Debug
-    // void Update()
-    // {
-    //     if (Input.GetKeyDown(KeyCode.V))
-    //     {
-    //     }
-    // }
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.V))
+            MinigameBase.main.StartMinigame(
+                new StandardLock(),
+                null
+            );
+    }
+
+    private void OnDestroy()
+    {
+        _harmony.UnpatchSelf();
+    }
 }
