@@ -23,8 +23,8 @@ public static class CreatedModdedHands
         if (__instance.handSprite.sprite == __instance.handSprites[10]) return;
         var spriteName = __instance.currentMinigame.HandType() switch
         {
-            (Minigame.HandSpriteType)CustomHands.SinglePinPickIdle => "SinglePinPickIdle",
-            (Minigame.HandSpriteType)CustomHands.NoPickIdle => "NoPickIdle",
+            (Minigame.HandSpriteType)CustomHands.SinglePinPick => "SinglePinPick",
+            (Minigame.HandSpriteType)CustomHands.ClawPick => "ClawPick",
             _ => ""
         };
         if (spriteName.Length == 0) return;

@@ -45,8 +45,8 @@ public class StandardLock([CanBeNull] BuildingEntity container) : Minigame
             _lockProgress =
                 Mathf.MoveTowards(_lockProgress, 0f,
                     Time.deltaTime * Mathf.Clamp(2f - LockResetSlowness * 0.4f, 0.1f, 2f));
-
-        _lockRect.eulerAngles = new Vector3(0f, 0f, _lockProgress * 180f);
+        if (!_hasLockPick)
+            _lockRect.eulerAngles = new Vector3(0f, 0f, _lockProgress * 180f);
         if (Mathf.Abs(_lockProgress) >= 1f)
         {
             _container?.health = 0f;
@@ -67,7 +67,7 @@ public class StandardLock([CanBeNull] BuildingEntity container) : Minigame
 
     public override HandSpriteType HandType()
     {
-        return (HandSpriteType)(_hasLockPick ? CustomHands.SinglePinPickIdle : CustomHands.NoPickIdle);
+        return (HandSpriteType)(_hasLockPick ? CustomHands.ClawPick : CustomHands.SinglePinPick);
     }
 
     public override float HandRotOffset()

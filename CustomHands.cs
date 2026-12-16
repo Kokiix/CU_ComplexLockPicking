@@ -2,6 +2,6 @@ namespace ComplexLockPicking;
 
 public enum CustomHands
 {
-    NoPickIdle = 999,
-    SinglePinPickIdle
+    SinglePinPick = 50,
+    TensionWrench,
 }
