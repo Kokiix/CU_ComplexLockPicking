@@ -23,10 +23,12 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
                 "complex_lock_picking_assets")
         );
         if (Bundle) return;
+
         Bundle = AssetBundle.LoadFromFile(
             Paths.PluginPath +
             @"dev\DEVELOPMENT-BUILD-Complex Lock Picking\complex_lock_picking_assets");
         if (Bundle) ModDebugEnabled = true;
+        else OnDestroy();
     }
 
     // Debug
@@ -36,7 +38,7 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
         {
             PlayerCamera.main.body.FindByIdThorough("lockpickingkit", out var pickingKit);
             MinigameBase.main.StartMinigame(
-                new StandardLock(),
+                new StandardLock(null),
                 pickingKit
             );
         }
@@ -47,7 +49,6 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
     private void OnDestroy()
     {
         _harmony.UnpatchSelf();
-        if (Bundle)
-            Bundle.Unload(true);
+        Bundle?.Unload(true);
     }
 }

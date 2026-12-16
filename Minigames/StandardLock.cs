@@ -1,23 +1,30 @@
 using System.Collections.Generic;
 using ComplexLockPicking.Patches;
+using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 namespace ComplexLockPicking.Minigames;
 
-public class StandardLock : Minigame
+public class StandardLock([CanBeNull] BuildingEntity container) : Minigame
 {
     private const float LockTurnSpeed = 1;
-    private const float LockResetSpeed = 0.5f;
+    private const float LockResetSlowness = 10f;
 
+    private readonly BuildingEntity _container = container;
+    private readonly bool _insideLock = true; // debug
     private bool _hasLockPick;
+    private Transform _leftBound;
     private float _lockProgress;
     private RectTransform _lockRect;
+    private Transform _rightBound;
 
     public override void Start()
     {
         game.CreateModdedScreen("StandardLock");
         _lockRect = game.spawnedMiniGame.GetChild(0).GetComponent<RectTransform>();
+        _leftBound = game.spawnedMiniGame.GetChild(1);
+        _rightBound = game.spawnedMiniGame.GetChild(2);
         _hasLockPick = (bool)game.currentItem;
     }
 
@@ -26,6 +33,7 @@ public class StandardLock : Minigame
         HandleLockRotation();
     }
 
+    // magic coefficients borrowed from vanilla code, might substitute for more meaningful numbers later
     private void HandleLockRotation()
     {
         var mult = 0;
@@ -36,9 +44,25 @@ public class StandardLock : Minigame
         else
             _lockProgress =
                 Mathf.MoveTowards(_lockProgress, 0f,
-                    Time.deltaTime * Mathf.Clamp(2f - LockResetSpeed * 0.4f, 0.1f, 2f));
+                    Time.deltaTime * Mathf.Clamp(2f - LockResetSlowness * 0.4f, 0.1f, 2f));
 
         _lockRect.eulerAngles = new Vector3(0f, 0f, _lockProgress * 180f);
+        if (Mathf.Abs(_lockProgress) >= 1f)
+        {
+            _container?.health = 0f;
+            game.EndMinigame();
+            Sound.Play("unlock", game.body.transform.position, true, false);
+        }
+    }
+
+    public override void PhysicsUpdate(float deltaTime)
+    {
+        if (_insideLock)
+        {
+            game.handPos.y = _leftBound.localPosition.y;
+            game.handPos.x = Mathf.Max(game.handPos.x, _leftBound.localPosition.x);
+            game.handPos.x = Mathf.Min(game.handPos.x, _rightBound.localPosition.x);
+        }
     }
 
     public override HandSpriteType HandType()
