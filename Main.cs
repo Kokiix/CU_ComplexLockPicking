@@ -10,6 +10,7 @@ namespace ComplexLockPicking;
 public class ComplexLockPickingPlugin : BaseUnityPlugin
 {
     internal static AssetBundle Bundle;
+    internal static bool ModDebugEnabled;
     private readonly Harmony _harmony = new(MyPluginInfo.PLUGIN_GUID);
 
     private void Awake()
@@ -20,9 +21,12 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
             Path.Combine(
                 Path.GetDirectoryName(Info.Location) ?? "",
                 "complex_lock_picking_assets")
-        ) ?? AssetBundle.LoadFromFile(
+        );
+        if (Bundle) return;
+        Bundle = AssetBundle.LoadFromFile(
             Paths.PluginPath +
-            "dev\\DEVELOPMENT-BUILD-Complex Lock Picking\\complex_lock_picking_assets");
+            @"dev\DEVELOPMENT-BUILD-Complex Lock Picking\complex_lock_picking_assets");
+        if (Bundle) ModDebugEnabled = true;
     }
 
     // Debug
@@ -33,6 +37,8 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
                 new StandardLock(),
                 null
             );
+        // else if (Input.GetKeyDown(KeyCode.B))
+        //     Debug.LogError(KeyBinds.GetBind("left"));
     }
 
     private void OnDestroy()
