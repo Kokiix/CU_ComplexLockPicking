@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ComplexLockPicking.Patches;
 using UnityEngine.EventSystems;
 
 namespace ComplexLockPicking.Minigames;
@@ -7,7 +8,7 @@ public class StandardLock : Minigame
 {
     public override void Start()
     {
-        game.CreateScreen("Special/LockpickMinigame");
+        game.CreateModdedScreen("StandardLock");
     }
 
     public override void Update(List<RaycastResult> uiCasts)
