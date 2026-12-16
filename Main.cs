@@ -33,10 +33,13 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
     private void Update()
     {
         if (Input.GetKeyDown(KeyCode.V))
+        {
+            PlayerCamera.main.body.FindByIdThorough("lockpickingkit", out var pickingKit);
             MinigameBase.main.StartMinigame(
                 new StandardLock(),
-                null
+                pickingKit
             );
+        }
         // else if (Input.GetKeyDown(KeyCode.B))
         //     Debug.LogError(KeyBinds.GetBind("left"));
     }

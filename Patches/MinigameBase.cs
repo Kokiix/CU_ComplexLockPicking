@@ -20,8 +20,14 @@ public static class CreatedModdedHands
 {
     public static void Postfix(MinigameBase __instance)
     {
-        if (__instance.handSprite.sprite != __instance.handSprites[10] &&
-            __instance.currentMinigame.HandType() == (Minigame.HandSpriteType)CustomHands.VanillaPickUse)
-            __instance.handSprite.sprite = ComplexLockPickingPlugin.Bundle.LoadAsset<Sprite>("singlePinPickIdle");
+        if (__instance.handSprite.sprite == __instance.handSprites[10]) return;
+        var spriteName = __instance.currentMinigame.HandType() switch
+        {
+            (Minigame.HandSpriteType)CustomHands.SinglePinPickIdle => "singlePinPickIdle",
+            (Minigame.HandSpriteType)CustomHands.NoPickIdle => "noPickIdle",
+            _ => ""
+        };
+        if (spriteName.Length == 0) return;
+        __instance.handSprite.sprite = ComplexLockPickingPlugin.Bundle.LoadAsset<Sprite>(spriteName);
     }
 }
