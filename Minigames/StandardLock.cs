@@ -17,7 +17,12 @@ public class StandardLock : Minigame
 
     public override HandSpriteType HandType()
     {
-        return HandSpriteType.Point;
+        return (HandSpriteType)CustomHands.VanillaPickUse;
+    }
+
+    public override float HandRotOffset()
+    {
+        return -90f;
     }
 
     public override string GuideLocaleString()
