@@ -34,9 +34,8 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 
     public override void PhysicsUpdate(float deltaTime)
     {
-        game.handPos.y = _lock.lockBody.localPosition.y;
-        game.handPos.x = Mathf.Max(game.handPos.x, _lock.LeftBound);
-        game.handPos.x = Mathf.Min(game.handPos.x, _lock.RightBound);
+        game.handPos.y = _lock.LockY;
+        game.handPos.x = Mathf.Clamp(game.handPos.x, _lock.LeftBound, _lock.RightBound);
     }
 
     public override HandSpriteType HandType()

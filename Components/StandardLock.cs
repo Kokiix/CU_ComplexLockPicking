@@ -6,20 +6,34 @@ namespace ComplexLockPicking.Components;
 public class StandardLock : MonoBehaviour
 {
     private const float LockTurnSpeed = 1;
+
     private const float LockResetSlowness = 10f;
+
+    // pivot of vanilla hand's Image is behind fingertip
+    private const float HandTipOffsetX = 100f;
+
     [SerializeField] private RectTransform keyHole;
     [SerializeField] internal RectTransform lockBody;
     [SerializeField] private Transform tensionHand;
 
     internal float LeftBound;
+    internal float LockY;
     internal StandardLockMinigame Minigame;
     internal float RightBound;
+    private Vector2 _anchorOffset;
     private float _turnProgress;
 
     private void Start()
     {
-        LeftBound = lockBody.localPosition.x - lockBody.rect.width / 2;
-        RightBound = lockBody.localPosition.x + lockBody.rect.width / 2;
+        var handRect = global::Minigame.game.handTransform;
+        _anchorOffset = (Vector2)handRect.localPosition - handRect.anchoredPosition;
+
+        var corners = new Vector3[4];
+        lockBody.GetWorldCorners(corners);
+
+        LeftBound = handRect.parent.InverseTransformPoint(corners[0]).x - _anchorOffset.x;
+        RightBound = handRect.parent.InverseTransformPoint(corners[2]).x - _anchorOffset.x - HandTipOffsetX;
+        LockY = handRect.parent.InverseTransformPoint(lockBody.position).y - _anchorOffset.y;
     }
 
     private void Update()
