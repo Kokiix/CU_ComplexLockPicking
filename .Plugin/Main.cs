@@ -15,14 +15,18 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
 
     private void Awake()
     {
-        _harmony.PatchAll();
-
         Bundle = AssetBundle.LoadFromFile(
             Path.Combine(
                 Path.GetDirectoryName(Info.Location) ?? "",
                 "complex_lock_picking_assets")
         );
-        if (!Bundle) OnDestroy();
+        if (!Bundle)
+        {
+            Logger.LogError("AssetBundle failed to load! Shutting down mod");
+            return;
+        }
+
+        _harmony.PatchAll();
 
         if (Environment.CommandLine.Contains("--koki-debug"))
             _debugComponent = gameObject.AddComponent<Debug>();
@@ -32,6 +36,6 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
     {
         Destroy(_debugComponent);
         _harmony.UnpatchSelf();
-        Bundle?.Unload(true);
+        Bundle.Unload(true);
     }
 }
