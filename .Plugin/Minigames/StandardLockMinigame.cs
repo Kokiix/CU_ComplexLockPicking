@@ -18,9 +18,8 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 
     private readonly BuildingEntity _container = container;
     private Vector2 _anchorOffset;
-    private Vector2 _clickPosition;
+    private Vector2? _clickPosition;
     private bool _hasLockPick;
-    private bool _holdingClick;
     private float _leftBound;
     private KeyCode _leftKeybind;
     private StandardLock _lock;
@@ -57,14 +56,8 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     public override void Update(List<RaycastResult> uiCasts)
     {
         if (game.handStartedClicking)
-        {
             _clickPosition = game.handPos;
-            _holdingClick = true;
-        }
-        else if (game.handStoppedClicking)
-        {
-            _holdingClick = false;
-        }
+        else if (game.handStoppedClicking) _clickPosition = null;
 
         var turnDirection = 0;
         if (Input.GetKey(_rightKeybind)) turnDirection = -1;
@@ -91,10 +84,10 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     {
         game.handPos.y = _lockY;
         game.handPos.x = Mathf.Clamp(game.handPos.x, _leftBound, _rightBound);
-        if (_holdingClick)
+        if (_clickPosition != null)
         {
             game.handVelocity = Vector2.zero;
-            game.handPos = _clickPosition;
+            game.handPos = _clickPosition.Value;
         }
     }
 
