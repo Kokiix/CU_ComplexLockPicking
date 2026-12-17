@@ -22,9 +22,12 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private bool _hasLockPick;
     private bool _holdingClick;
     private float _leftBound;
+    private KeyCode _leftKeybind;
     private StandardLock _lock;
     private float _lockY;
     private float _rightBound;
+
+    private KeyCode _rightKeybind;
     private float _turnProgress;
 
     public override void Start()
@@ -33,6 +36,13 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         game.CreateModdedScreen("StandardLock");
         _lock = game.spawnedMiniGame.GetComponent<StandardLock>();
 
+        _rightKeybind = KeyBinds.GetBind("right");
+        _leftKeybind = KeyBinds.GetBind("left");
+        GetHandBounds();
+    }
+
+    private void GetHandBounds()
+    {
         var handRect = game.handTransform;
         _anchorOffset = (Vector2)handRect.localPosition - handRect.anchoredPosition;
 
@@ -57,8 +67,8 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         }
 
         var turnDirection = 0;
-        if (Input.GetKey(KeyBinds.GetBind("right"))) turnDirection = -1;
-        else if (Input.GetKey(KeyBinds.GetBind("left"))) turnDirection = 1;
+        if (Input.GetKey(_rightKeybind)) turnDirection = -1;
+        else if (Input.GetKey(_leftKeybind)) turnDirection = 1;
         if (turnDirection != 0)
             _turnProgress += turnDirection * Time.deltaTime * (0.66f + LockTurnSpeed * 0.065f);
         else if (!_hasLockPick)
