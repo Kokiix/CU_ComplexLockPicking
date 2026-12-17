@@ -38,12 +38,18 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
         {
             PlayerCamera.main.body.FindByIdThorough("lockpickingkit", out var pickingKit);
             MinigameBase.main.StartMinigame(
-                new StandardLock(null),
+                new StandardLockMinigame(null),
                 pickingKit
             );
         }
         // else if (Input.GetKeyDown(KeyCode.B))
-        //     Debug.LogError(KeyBinds.GetBind("left"));
+        // {
+        //     PlayerCamera.main.body.FindByIdThorough("lockpickingkit", out var pickingKit);
+        //     MinigameBase.main.StartMinigame(
+        //         new StandardLockMinigame(null),
+        //         pickingKit
+        //     );
+        // }
     }
 
     private void OnDestroy()
