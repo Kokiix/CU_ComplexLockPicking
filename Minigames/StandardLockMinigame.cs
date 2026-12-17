@@ -18,7 +18,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         HasLockPick = (bool)game.currentItem;
         game.CreateModdedScreen("StandardLock");
         _lock = game.spawnedMiniGame.GetComponent<StandardLock>();
-        _lock.minigame = this;
+        _lock.Minigame = this;
     }
 
     public void End()
@@ -34,12 +34,9 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 
     public override void PhysicsUpdate(float deltaTime)
     {
-        if (_lock.InsideLock)
-        {
-            game.handPos.y = _lock.lockBody.localPosition.y;
-            game.handPos.x = Mathf.Max(game.handPos.x, _lock.LeftBound);
-            game.handPos.x = Mathf.Min(game.handPos.x, _lock.RightBound);
-        }
+        game.handPos.y = _lock.lockBody.localPosition.y;
+        game.handPos.x = Mathf.Max(game.handPos.x, _lock.LeftBound);
+        game.handPos.x = Mathf.Min(game.handPos.x, _lock.RightBound);
     }
 
     public override HandSpriteType HandType()

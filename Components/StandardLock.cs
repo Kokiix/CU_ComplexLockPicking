@@ -9,35 +9,34 @@ public class StandardLock : MonoBehaviour
     private const float LockResetSlowness = 10f;
     [SerializeField] private RectTransform keyHole;
     [SerializeField] internal RectTransform lockBody;
+    [SerializeField] private Transform tensionHand;
 
-    internal readonly bool InsideLock = true; // debug
     internal float LeftBound;
+    internal StandardLockMinigame Minigame;
     internal float RightBound;
-    private float _lockProgress;
-    private Transform _tensionHand;
-    internal StandardLockMinigame minigame;
+    private float _turnProgress;
 
     private void Start()
     {
         LeftBound = lockBody.localPosition.x - lockBody.rect.width / 2;
         RightBound = lockBody.localPosition.x + lockBody.rect.width / 2;
-
-        // TODO: put tension hand into prefab
     }
 
     private void Update()
     {
-        var lockTurnDirection = 0;
-        if (Input.GetKey(KeyBinds.GetBind("right"))) lockTurnDirection = -1;
-        else if (Input.GetKey(KeyBinds.GetBind("left"))) lockTurnDirection = 1;
-        if (lockTurnDirection != 0)
-            _lockProgress += lockTurnDirection * Time.deltaTime * (0.66f + LockTurnSpeed * 0.065f);
-        else if (!minigame.HasLockPick)
-            _lockProgress =
-                Mathf.MoveTowards(_lockProgress, 0f,
+        var turnDirection = 0;
+        if (Input.GetKey(KeyBinds.GetBind("right"))) turnDirection = -1;
+        else if (Input.GetKey(KeyBinds.GetBind("left"))) turnDirection = 1;
+        if (turnDirection != 0)
+            _turnProgress += turnDirection * Time.deltaTime * (0.66f + LockTurnSpeed * 0.065f);
+        else if (!Minigame.HasLockPick)
+            _turnProgress =
+                Mathf.MoveTowards(_turnProgress, 0f,
                     Time.deltaTime * Mathf.Clamp(2f - LockResetSlowness * 0.4f, 0.1f, 2f));
 
-        keyHole.eulerAngles = new Vector3(0f, 0f, _lockProgress * 180f);
-        if (Mathf.Abs(_lockProgress) >= 1f) minigame.End();
+        tensionHand.eulerAngles = new Vector3(0f, 0f, _turnProgress * 180f);
+        keyHole.eulerAngles = new Vector3(0f, 0f, _turnProgress * 180f);
+
+        if (Mathf.Abs(_turnProgress) >= 1f) Minigame.End();
     }
 }
