@@ -9,24 +9,21 @@ namespace ComplexLockPicking.Minigames;
 
 public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Minigame
 {
-    private const float LockTurnSpeed = 1;
-
     // TODO: make not const
     private const int DebugNumChambers = 3;
 
+    private const float LockTurnSpeed = 1;
     private const float LockResetSpeed = 0.1f;
 
     // pivot of vanilla hand's Image is behind fingertip
     private const float HandTipOffsetX = 100f;
+
     private readonly BuildingEntity _container = container;
-    private Vector2 _anchorOffset;
     private Vector2? _clickPosition;
-    private float _handMaxX;
-    private float _handMinX;
-    private float _handY;
     private bool _hasLockPick;
     private KeyCode _leftKeybind;
     private StandardLock _lock;
+    private Bounds _lockBodyBounds;
     private List<Transform> _pins = new(DebugNumChambers);
     private KeyCode _rightKeybind;
     private float _turnProgress;
@@ -38,54 +35,28 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         _hasLockPick = (bool)game.currentItem;
         _leftKeybind = KeyBinds.GetBind("left");
         _rightKeybind = KeyBinds.GetBind("right");
+        _lockBodyBounds =
+            RectTransformUtility.CalculateRelativeRectTransformBounds(game.minigameScreen, _lock.lockBody);
 
-        GetHandBounds();
-        GeneratePinChambers();
+        InitPinChambers();
     }
 
-    private void GeneratePinChambers()
+    private void InitPinChambers()
     {
-        var corners = new Vector3[4];
-        _lock.lockBody.GetWorldCorners(corners);
-        // var minLocal = game.spawnedMiniGame.InverseTransformPoint(corners[0]);
-        // var maxLocal = game.spawnedMiniGame.InverseTransformPoint(corners[2]);
-
-        var minX = _handMinX;
-        var maxX = _handMaxX + HandTipOffsetX;
-        var lockWidth = maxX - minX;
-        var lockCenterY = _handY;
-
-        var templateChamber = ComplexLockPickingPlugin.Bundle.LoadAsset<GameObject>("PinChamber");
-        templateChamber.GetComponent<RectTransform>().GetWorldCorners(corners);
-        var pinWidth = game.spawnedMiniGame.InverseTransformPoint(corners[2]).x
-                       - game.spawnedMiniGame.InverseTransformPoint(corners[0]).x;
-        var gap = (lockWidth - DebugNumChambers * pinWidth) / (DebugNumChambers + 1);
+        var templateChamber = ComplexLockPickingPlugin.Bundle.LoadAsset<GameObject>("PinChamber").transform;
+        var pinWidth =
+            RectTransformUtility.CalculateRelativeRectTransformBounds(game.minigameScreen, templateChamber).size.x;
+        var gap = (_lockBodyBounds.size.x - DebugNumChambers * pinWidth) / (DebugNumChambers + 1);
 
         for (var i = 0; i < DebugNumChambers; i++)
         {
             var chamber = Object.Instantiate(templateChamber, game.spawnedMiniGame).GetComponent<RectTransform>();
-
-            var leftEdgeX = minX + gap + i * (pinWidth + gap);
-            var posX = leftEdgeX + pinWidth * chamber.pivot.x;
-
-            var localPos = chamber.localPosition;
-            localPos.x = posX;
-            localPos.y = lockCenterY;
-            chamber.localPosition = localPos;
+            chamber.localPosition = new Vector3(
+                _lockBodyBounds.min.x + gap + i * (pinWidth + gap),
+                _lockBodyBounds.center.y,
+                chamber.localPosition.z
+            );
         }
-    }
-
-    private void GetHandBounds()
-    {
-        var handRect = game.handTransform;
-        _anchorOffset = (Vector2)handRect.localPosition - handRect.anchoredPosition;
-
-        var corners = new Vector3[4];
-        _lock.lockBody.GetWorldCorners(corners);
-
-        _handMinX = handRect.parent.InverseTransformPoint(corners[0]).x - _anchorOffset.x;
-        _handMaxX = handRect.parent.InverseTransformPoint(corners[2]).x - _anchorOffset.x - HandTipOffsetX;
-        _handY = handRect.parent.InverseTransformPoint(_lock.lockBody.position).y - _anchorOffset.y;
     }
 
     public override void Update(List<RaycastResult> uiCasts)
@@ -94,10 +65,10 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
             _clickPosition = game.handPos;
         else if (game.handStoppedClicking) _clickPosition = null;
 
-        HandleKeyholeRotation();
+        UpdateKeyholeRotation();
     }
 
-    private void HandleKeyholeRotation()
+    private void UpdateKeyholeRotation()
     {
         var turnDirection = 0;
         if (Input.GetKey(_rightKeybind)) turnDirection = -1;
@@ -123,8 +94,8 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 
     public override void PhysicsUpdate(float deltaTime)
     {
-        game.handPos.y = _handY;
-        game.handPos.x = Mathf.Clamp(game.handPos.x, _handMinX, _handMaxX);
+        game.handPos.y = _lockBodyBounds.center.y;
+        game.handPos.x = Mathf.Clamp(game.handPos.x, _lockBodyBounds.min.x, _lockBodyBounds.max.x);
         if (_clickPosition != null)
         {
             game.handVelocity = Vector2.zero;
