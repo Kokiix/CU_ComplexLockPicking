@@ -14,23 +14,25 @@ public class StandardLock([CanBeNull] BuildingEntity container) : Minigame
     private readonly BuildingEntity _container = container;
     private readonly bool _insideLock = true; // debug
     private bool _hasLockPick;
-    private Transform _leftBound;
+    private RectTransform _keyHole;
+    private float _leftBound;
+    private RectTransform _lockBody;
     private float _lockProgress;
-    private RectTransform _lockRect;
-    private Transform _rightBound;
+    private float _rightBound;
     private Transform _tensionHand;
 
     public override void Start()
     {
         game.CreateModdedScreen("StandardLock");
-        _lockRect = game.spawnedMiniGame.GetChild(0).GetComponent<RectTransform>();
-        _leftBound = game.spawnedMiniGame.GetChild(1);
-        _rightBound = game.spawnedMiniGame.GetChild(2);
+        _keyHole = game.spawnedMiniGame.GetChild(0).GetComponent<RectTransform>();
+        _lockBody = game.spawnedMiniGame.GetChild(1).GetComponent<RectTransform>();
+        _leftBound = _lockBody.localPosition.x - _lockBody.rect.width / 2;
+        _rightBound = _lockBody.localPosition.x + _lockBody.rect.width / 2;
         _hasLockPick = (bool)game.currentItem;
 
         _tensionHand = Object.Instantiate(ComplexLockPickingPlugin.Bundle.LoadAsset<GameObject>("Hand"),
             game.spawnedMiniGame).transform;
-        _tensionHand.position = _lockRect.position;
+        _tensionHand.position = _keyHole.position;
     }
 
     public override void Update(List<RaycastResult> uiCasts)
@@ -51,7 +53,7 @@ public class StandardLock([CanBeNull] BuildingEntity container) : Minigame
                 Mathf.MoveTowards(_lockProgress, 0f,
                     Time.deltaTime * Mathf.Clamp(2f - LockResetSlowness * 0.4f, 0.1f, 2f));
         if (!_hasLockPick)
-            _lockRect.eulerAngles = new Vector3(0f, 0f, _lockProgress * 180f);
+            _keyHole.eulerAngles = new Vector3(0f, 0f, _lockProgress * 180f);
         if (Mathf.Abs(_lockProgress) >= 1f)
         {
             _container?.health = 0f;
@@ -64,9 +66,9 @@ public class StandardLock([CanBeNull] BuildingEntity container) : Minigame
     {
         if (_insideLock)
         {
-            game.handPos.y = _leftBound.localPosition.y;
-            game.handPos.x = Mathf.Max(game.handPos.x, _leftBound.localPosition.x);
-            game.handPos.x = Mathf.Min(game.handPos.x, _rightBound.localPosition.x);
+            game.handPos.y = _lockBody.localPosition.y;
+            game.handPos.x = Mathf.Max(game.handPos.x, _leftBound);
+            game.handPos.x = Mathf.Min(game.handPos.x, _rightBound);
         }
     }
 
