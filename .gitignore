@@ -1,5 +1,7 @@
-bin
-obj
-.idea
-.thunderstore
-*.user
+**/bin/
+**/obj/
+**/.idea
+.Plugin/.thunderstore
+.Plugin/*.user
+LICENSE.meta
+UnityAssets.meta

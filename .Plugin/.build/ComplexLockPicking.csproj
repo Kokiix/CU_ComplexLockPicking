@@ -38,6 +38,13 @@
         <DebugType>embedded</DebugType>
     </PropertyGroup>
 
+    <!-- label src bc of nested csproj-->
+    <ItemGroup>
+        <Compile Include="..\**\*.cs"
+                 Exclude="..\.build\**;..\bin\**;..\obj\**"
+                 Link="%(RecursiveDir)%(Filename)%(Extension)"/>
+    </ItemGroup>
+
     <Target Name="DeployDebug" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug'">
         <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DevPluginDir)"/>
     </Target>
