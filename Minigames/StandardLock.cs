@@ -18,6 +18,7 @@ public class StandardLock([CanBeNull] BuildingEntity container) : Minigame
     private float _lockProgress;
     private RectTransform _lockRect;
     private Transform _rightBound;
+    private Transform _tensionHand;
 
     public override void Start()
     {
@@ -26,6 +27,10 @@ public class StandardLock([CanBeNull] BuildingEntity container) : Minigame
         _leftBound = game.spawnedMiniGame.GetChild(1);
         _rightBound = game.spawnedMiniGame.GetChild(2);
         _hasLockPick = (bool)game.currentItem;
+
+        _tensionHand = Object.Instantiate(ComplexLockPickingPlugin.Bundle.LoadAsset<GameObject>("Hand"),
+            game.spawnedMiniGame).transform;
+        _tensionHand.position = _lockRect.position;
     }
 
     public override void Update(List<RaycastResult> uiCasts)
