@@ -11,7 +11,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 {
     private const float LockTurnSpeed = 1;
 
-    private const float LockResetSlowness = 10f;
+    private const float LockResetSpeed = 0.1f;
 
     // pivot of vanilla hand's Image is behind fingertip
     private const float HandTipOffsetX = 100f;
@@ -74,7 +74,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         else if (!_hasLockPick)
             _turnProgress =
                 Mathf.MoveTowards(_turnProgress, 0f,
-                    Time.deltaTime * Mathf.Clamp(2f - LockResetSlowness * 0.4f, 0.1f, 2f));
+                    Time.deltaTime * LockResetSpeed);
 
         _lock.tensionHand.eulerAngles = new Vector3(0f, 0f, _turnProgress * 180f);
         _lock.keyHole.eulerAngles = new Vector3(0f, 0f, _turnProgress * 180f);
