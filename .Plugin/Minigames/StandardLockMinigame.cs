@@ -19,12 +19,12 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private readonly BuildingEntity _container = container;
     private Vector2 _anchorOffset;
     private Vector2? _clickPosition;
+    private float _handMaxX;
+    private float _handMinX;
+    private float _handY;
     private bool _hasLockPick;
-    private float _leftBound;
     private KeyCode _leftKeybind;
     private StandardLock _lock;
-    private float _lockY;
-    private float _rightBound;
 
     private KeyCode _rightKeybind;
     private float _turnProgress;
@@ -48,9 +48,9 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         var corners = new Vector3[4];
         _lock.lockBody.GetWorldCorners(corners);
 
-        _leftBound = handRect.parent.InverseTransformPoint(corners[0]).x - _anchorOffset.x;
-        _rightBound = handRect.parent.InverseTransformPoint(corners[2]).x - _anchorOffset.x - HandTipOffsetX;
-        _lockY = handRect.parent.InverseTransformPoint(_lock.lockBody.position).y - _anchorOffset.y;
+        _handMinX = handRect.parent.InverseTransformPoint(corners[0]).x - _anchorOffset.x;
+        _handMaxX = handRect.parent.InverseTransformPoint(corners[2]).x - _anchorOffset.x - HandTipOffsetX;
+        _handY = handRect.parent.InverseTransformPoint(_lock.lockBody.position).y - _anchorOffset.y;
     }
 
     public override void Update(List<RaycastResult> uiCasts)
@@ -59,9 +59,15 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
             _clickPosition = game.handPos;
         else if (game.handStoppedClicking) _clickPosition = null;
 
+        HandleKeyholeRotation();
+    }
+
+    private void HandleKeyholeRotation()
+    {
         var turnDirection = 0;
         if (Input.GetKey(_rightKeybind)) turnDirection = -1;
         else if (Input.GetKey(_leftKeybind)) turnDirection = 1;
+
         if (turnDirection != 0)
             _turnProgress += turnDirection * Time.deltaTime * (0.66f + LockTurnSpeed * 0.065f);
         else if (!_hasLockPick)
@@ -82,8 +88,8 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 
     public override void PhysicsUpdate(float deltaTime)
     {
-        game.handPos.y = _lockY;
-        game.handPos.x = Mathf.Clamp(game.handPos.x, _leftBound, _rightBound);
+        game.handPos.y = _handY;
+        game.handPos.x = Mathf.Clamp(game.handPos.x, _handMinX, _handMaxX);
         if (_clickPosition != null)
         {
             game.handVelocity = Vector2.zero;
