@@ -20,7 +20,9 @@ public static class CreatedModdedHands
 {
     public static void Postfix(MinigameBase __instance)
     {
+        // don't create modded hand if player is amputee
         if (__instance.handSprite.sprite == __instance.handSprites[10]) return;
+
         var spriteName = __instance.currentMinigame.HandType() switch
         {
             (Minigame.HandSpriteType)CustomHands.SinglePinPick => "SinglePinPick",
