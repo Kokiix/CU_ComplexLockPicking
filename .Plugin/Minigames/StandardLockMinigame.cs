@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using ComplexLockPicking.Components;
@@ -5,6 +6,7 @@ using ComplexLockPicking.Patches;
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Object = UnityEngine.Object;
 using Random = System.Random;
 
 namespace ComplexLockPicking.Minigames;
@@ -13,8 +15,8 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 {
     // TODO: vary chambers to match intended container difficulty
     private const int DebugNumChambers = 3;
-    private const float LockTurnSpeed = 1;
-    private const float LockResetSpeed = 0.1f;
+    private const float LockTurnSpeed = 100f;
+    private const float LockResetSpeed = 20f;
     private const float DefaultPinSpeed = 120f;
     private readonly BuildingEntity _container = container;
 
@@ -24,14 +26,17 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private readonly int _pinProgress = 0;
     private Vector2? _clickPosition;
     private bool _hasLockPick;
+    private float _keyholeTurnProgress;
     private KeyCode _leftKeybind;
     private Transform _liftedPin;
     private StandardLock _lock;
     private Bounds _lockBodyBounds;
+    private readonly float _maxKeyholeTurnProgress = 5f;
+    private readonly float _maxTensionHandTurnProgress = 30f;
     private Vector3 _origPinPos;
     private float _pinWidth;
     private KeyCode _rightKeybind;
-    private float _turnProgress;
+    private float _tensionHandTurnProgress = -45f;
 
     public override void Start()
     {
@@ -49,7 +54,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private void InitPinChambers()
     {
         var templateChamber = ComplexLockPickingPlugin.Bundle.LoadAsset<GameObject>("PinChamber").transform;
-        
+
         _pinWidth =
             RectTransformUtility.CalculateRelativeRectTransformBounds(game.minigameScreen, templateChamber).size.x;
         var gap = (_lockBodyBounds.size.x - DebugNumChambers * _pinWidth) / (DebugNumChambers + 1);
@@ -118,16 +123,32 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         else if (Input.GetKey(_leftKeybind)) turnDirection = 1;
 
         if (turnDirection != 0)
-            _turnProgress += turnDirection * Time.deltaTime * (0.66f + LockTurnSpeed * 0.065f);
+        {
+            _keyholeTurnProgress += turnDirection * Time.deltaTime * LockTurnSpeed;
+            _tensionHandTurnProgress += turnDirection * Time.deltaTime * LockTurnSpeed;
+        }
         else if (!_hasLockPick)
-            _turnProgress =
-                Mathf.MoveTowards(_turnProgress, 0f,
+        {
+            _keyholeTurnProgress =
+                Mathf.MoveTowards(_keyholeTurnProgress, 0f,
                     Time.deltaTime * LockResetSpeed);
+            _tensionHandTurnProgress =
+                Mathf.MoveTowards(_tensionHandTurnProgress, -45f,
+                    Time.deltaTime * LockResetSpeed);
+        }
 
-        _lock.tensionHand.eulerAngles = new Vector3(0f, 0f, _turnProgress * 180f);
-        _lock.keyHole.eulerAngles = new Vector3(0f, 0f, _turnProgress * 180f);
+        _lock.tensionHand.eulerAngles = new Vector3(0f, 0f, _tensionHandTurnProgress);
+        _lock.keyHole.eulerAngles = new Vector3(0f, 0f, _keyholeTurnProgress);
 
-        if (Mathf.Abs(_turnProgress) >= 1f)
+        if (Mathf.Abs(_keyholeTurnProgress) > _maxKeyholeTurnProgress)
+        {
+            _keyholeTurnProgress = _maxKeyholeTurnProgress * Math.Sign(_keyholeTurnProgress);
+        }
+        if (Mathf.Abs(Mathf.Abs(_tensionHandTurnProgress) - 45) > _maxTensionHandTurnProgress)
+        {
+            _tensionHandTurnProgress = -45f + _maxTensionHandTurnProgress * (_tensionHandTurnProgress > -45 ? 1 : -1);
+        }
+        if (Mathf.Abs(_keyholeTurnProgress) >= 180f)
         {
             _container?.health = 0f;
             game.EndMinigame();
@@ -139,10 +160,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     {
         game.handPos.y = _lockBodyBounds.center.y;
         game.handPos.x = Mathf.Clamp(game.handPos.x, _lockBodyBounds.min.x, _lockBodyBounds.max.x);
-        if (_clickPosition != null)
-        {
-            game.handPos = new Vector2(_clickPosition.Value.x, _lockBodyBounds.center.y);
-        }
+        if (_clickPosition != null) game.handPos = new Vector2(_clickPosition.Value.x, _lockBodyBounds.center.y);
     }
 
     public override HandSpriteType HandType()
