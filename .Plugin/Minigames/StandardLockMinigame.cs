@@ -7,7 +7,7 @@ using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using Object = UnityEngine.Object;
-using Random = System.Random;
+using Random = UnityEngine.Random;
 
 namespace ComplexLockPicking.Minigames;
 
@@ -18,6 +18,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private const float LockTurnSpeed = 50f;
     private const float LockResetSpeed = 5f;
     private const float DefaultPinSpeed = 120f;
+    private const float SpaceBetweenKeyAndDriverPin = 0.02f;
     private readonly BuildingEntity _container = container;
 
     private readonly List<int> _cwPinOrdering = new(DebugNumChambers); // TODO: link ordering to container
@@ -64,14 +65,21 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
             var chamber = Object.Instantiate(templateChamber, game.spawnedMiniGame).GetComponent<RectTransform>();
             chamber.localPosition = new Vector3(
                 _lockBodyBounds.min.x + gap + i * (_pinWidth + gap),
-                _lockBodyBounds.center.y,
+                _lockBodyBounds.center.y + _lockBodyBounds.size.y / 2,
                 chamber.localPosition.z
             );
+
+            var keyPin = (RectTransform)chamber.GetChild(0).GetChild(0);
+            var driverPin = (RectTransform)chamber.GetChild(0).GetChild(1);
+            var splitPoint = Random.Range(-0.75f, -0.3f);
+            keyPin.anchorMax = new Vector2(splitPoint - SpaceBetweenKeyAndDriverPin, 1);
+            driverPin.anchorMin = new Vector2(splitPoint + SpaceBetweenKeyAndDriverPin, 0);
+
             _pinChambers.Add(chamber);
             _cwPinOrdering.Add(i);
         }
 
-        _cwPinOrdering.Shuffle(new Random().Next(int.MinValue, int.MaxValue));
+        _cwPinOrdering.Shuffle(Random.Range(int.MinValue, int.MaxValue));
         _origPinPos = _pinChambers[0].GetChild(0).localPosition;
     }
 
