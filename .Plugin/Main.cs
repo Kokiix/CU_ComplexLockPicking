@@ -11,7 +11,7 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
 {
     internal static AssetBundle Bundle;
     private readonly Harmony _harmony = new(MyPluginInfo.PLUGIN_GUID);
-    private Debug _debugComponent;
+    private KokiDebug _kokiDebugComponent;
 
     private void Awake()
     {
@@ -29,12 +29,12 @@ public class ComplexLockPickingPlugin : BaseUnityPlugin
         _harmony.PatchAll();
 
         if (Environment.CommandLine.Contains("--koki-debug"))
-            _debugComponent = gameObject.AddComponent<Debug>();
+            _kokiDebugComponent = gameObject.AddComponent<KokiDebug>();
     }
 
     private void OnDestroy()
     {
-        Destroy(_debugComponent);
+        Destroy(_kokiDebugComponent);
         _harmony.UnpatchSelf();
         Bundle.Unload(true);
     }

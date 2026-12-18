@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using ComplexLockPicking.Components;
 using ComplexLockPicking.Patches;
 using JetBrains.Annotations;
@@ -12,17 +13,21 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 {
     // TODO: make not const
     private const int DebugNumChambers = 3;
-
     private const float LockTurnSpeed = 1;
     private const float LockResetSpeed = 0.1f;
 
+    private readonly List<int> _CWPinOrdering = new(DebugNumChambers);
     private readonly BuildingEntity _container = container;
+    private readonly List<Transform> _pinChambers = new(DebugNumChambers);
     private Vector2? _clickPosition;
     private bool _hasLockPick;
     private KeyCode _leftKeybind;
+    private Transform _liftedPin;
     private StandardLock _lock;
     private Bounds _lockBodyBounds;
-    private readonly List<Transform> _pins = new(DebugNumChambers);
+    private Vector3? _origPinPos;
+    private int _pinProgress;
+    private float _pinWidth;
     private KeyCode _rightKeybind;
     private float _turnProgress;
 
@@ -42,31 +47,46 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private void InitPinChambers()
     {
         var templateChamber = ComplexLockPickingPlugin.Bundle.LoadAsset<GameObject>("PinChamber").transform;
-        var pinWidth =
+        _pinWidth =
             RectTransformUtility.CalculateRelativeRectTransformBounds(game.minigameScreen, templateChamber).size.x;
-        var gap = (_lockBodyBounds.size.x - DebugNumChambers * pinWidth) / (DebugNumChambers + 1);
+        var gap = (_lockBodyBounds.size.x - DebugNumChambers * _pinWidth) / (DebugNumChambers + 1);
 
         for (var i = 0; i < DebugNumChambers; i++)
         {
             var chamber = Object.Instantiate(templateChamber, game.spawnedMiniGame).GetComponent<RectTransform>();
             chamber.localPosition = new Vector3(
-                _lockBodyBounds.min.x + gap + i * (pinWidth + gap),
+                _lockBodyBounds.min.x + gap + i * (_pinWidth + gap),
                 _lockBodyBounds.center.y,
                 chamber.localPosition.z
             );
-            _pins[i] = chamber.GetChild(0);
+            _pinChambers.Add(chamber);
+            _CWPinOrdering.Add(i);
         }
 
-        _pins.Shuffle(new Random().Next(int.MinValue, int.MaxValue));
+        _CWPinOrdering.Shuffle(new Random().Next(int.MinValue, int.MaxValue));
     }
 
     public override void Update(List<RaycastResult> uiCasts)
     {
         if (game.handStartedClicking)
-            _clickPosition = game.handPos;
-        else if (game.handStoppedClicking) _clickPosition = null;
+        {
+            _clickPosition = game.handTransform.localPosition;
+
+            _liftedPin = _pinChambers.FirstOrDefault(chamber => _clickPosition?.x > chamber.localPosition.x
+                                                                && _clickPosition?.x <
+                                                                chamber.localPosition.x + _pinWidth)?.GetChild(0);
+            _origPinPos = _liftedPin?.localPosition;
+        }
+        else if (game.handStoppedClicking)
+        {
+            _liftedPin?.localPosition = _origPinPos ?? new Vector3();
+            _liftedPin = null;
+            _clickPosition = null;
+        }
 
         UpdateKeyholeRotation();
+
+        if (_liftedPin) _liftedPin.localPosition += new Vector3(1, 0, 0);
     }
 
     private void UpdateKeyholeRotation()
