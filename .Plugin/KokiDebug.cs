@@ -15,7 +15,7 @@ public class KokiDebug : MonoBehaviour
                 pickingKit
             );
         }
-        // else if (Input.GetKeyDown(KeyCode.B))
+        // else if (Input.GetKeyDown(KeyCode.Alpha2))
         // {
         //     PlayerCamera.main.body.FindByIdThorough("lockpickingkit", out var pickingKit);
         //     MinigameBase.main.StartMinigame(
