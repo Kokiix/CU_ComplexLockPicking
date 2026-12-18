@@ -19,8 +19,8 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private const float LockResetSpeed = 5f;
     private const float DefaultPinSpeed = 120f;
     private const float SpaceBetweenKeyAndDriverPin = 0.02f;
-    private const float MaxKeyholeTurnProgress = 5f;
-    private const float MaxTensionHandTurnProgress = 30f;
+    private const float MaxKeyholeAngle = 5f;
+    private const float MaxTensionHandAngle = 30f;
     private readonly BuildingEntity _container = container;
 
     private readonly List<int> _cwPinOrdering = new(DebugNumChambers); // TODO: link ordering to container
@@ -29,7 +29,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private readonly int _pinProgress = 0;
     private Vector2? _clickPosition;
     private bool _hasLockPick;
-    private float _keyholeTurnProgress;
+    private float _keyholeAngle;
     private KeyCode _leftKeybind;
     private Transform _liftedPin;
     private StandardLock _lock;
@@ -37,8 +37,20 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private Vector3 _origPinPos;
     private float _pinWidth;
     private KeyCode _rightKeybind;
-    private float _tHandRelativeTurnProgress;
-    private float _tensionHandTurnProgress = -45f;
+    private float _tensionHandAngle = -45f;
+
+    private Transform BindingPin
+    {
+        get
+        {
+            int directionBasedProgress;
+            if (_tensionHandAngle + 45 > 0)
+                directionBasedProgress = _pinProgress;
+            else
+                directionBasedProgress = DebugNumChambers - _pinProgress - 1;
+            return _pinChambers[_cwPinOrdering[directionBasedProgress]].GetChild(0);
+        }
+    }
 
     public override void Start()
     {
@@ -122,8 +134,8 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private void MovePin(Transform pin, int direction)
     {
         var frictionCoeff = 1f;
-        if (_pinChambers[_cwPinOrdering[_pinProgress]].GetChild(0) == pin) // TODO: order by turn direction
-            frictionCoeff = 1 - _tHandRelativeTurnProgress / MaxTensionHandTurnProgress;
+        if (BindingPin == pin)
+            frictionCoeff = 1 - Mathf.Abs(_tensionHandAngle + 45) / MaxTensionHandAngle;
         pin.localPosition += direction * frictionCoeff * Time.deltaTime * new Vector3(DefaultPinSpeed, 0, 0);
     }
 
@@ -135,34 +147,33 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 
         if (turnDirection != 0)
         {
-            _keyholeTurnProgress += turnDirection * Time.deltaTime * LockTurnSpeed;
-            _tensionHandTurnProgress += turnDirection * Time.deltaTime * LockTurnSpeed;
-            _tHandRelativeTurnProgress = Mathf.Abs(Mathf.Abs(_tensionHandTurnProgress) - 45);
+            _keyholeAngle += turnDirection * Time.deltaTime * LockTurnSpeed;
+            _tensionHandAngle += turnDirection * Time.deltaTime * LockTurnSpeed;
         }
         else if (!_hasLockPick)
         {
-            _tensionHandTurnProgress =
-                Mathf.MoveTowards(_tensionHandTurnProgress, -45f,
+            _tensionHandAngle =
+                Mathf.MoveTowards(_tensionHandAngle, -45f,
                     Time.deltaTime * LockResetSpeed);
-            if (_tHandRelativeTurnProgress <= Mathf.Abs(_keyholeTurnProgress))
-                _keyholeTurnProgress =
-                    Mathf.MoveTowards(_keyholeTurnProgress, 0f,
+            if (Mathf.Abs(_tensionHandAngle + 45) <= Mathf.Abs(_keyholeAngle))
+                _keyholeAngle =
+                    Mathf.MoveTowards(_keyholeAngle, 0f,
                         Time.deltaTime * LockResetSpeed);
         }
 
-        _lock.tensionHand.eulerAngles = new Vector3(0f, 0f, _tensionHandTurnProgress);
-        _lock.keyHole.eulerAngles = new Vector3(0f, 0f, _keyholeTurnProgress);
-
-        if (Mathf.Abs(_keyholeTurnProgress) > MaxKeyholeTurnProgress)
-            _keyholeTurnProgress = MaxKeyholeTurnProgress * Math.Sign(_keyholeTurnProgress);
-        if (_tHandRelativeTurnProgress > MaxTensionHandTurnProgress)
-            _tensionHandTurnProgress = -45f + MaxTensionHandTurnProgress * (_tensionHandTurnProgress > -45 ? 1 : -1);
-        if (Mathf.Abs(_keyholeTurnProgress) >= 180f)
+        if (Mathf.Abs(_keyholeAngle) > MaxKeyholeAngle)
+            _keyholeAngle = MaxKeyholeAngle * Math.Sign(_keyholeAngle);
+        if (Mathf.Abs(_tensionHandAngle + 45) > MaxTensionHandAngle)
+            _tensionHandAngle = -45f + MaxTensionHandAngle * (_tensionHandAngle > -45 ? 1 : -1);
+        if (Mathf.Abs(_keyholeAngle) >= 180f)
         {
             _container?.health = 0f;
             game.EndMinigame();
             Sound.Play("unlock", game.body.transform.position, true, false);
         }
+
+        _lock.tensionHand.eulerAngles = new Vector3(0f, 0f, _tensionHandAngle);
+        _lock.keyHole.eulerAngles = new Vector3(0f, 0f, _keyholeAngle);
     }
 
     public override void PhysicsUpdate(float deltaTime)
