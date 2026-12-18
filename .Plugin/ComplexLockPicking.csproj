@@ -16,6 +16,12 @@
         <BepInExPluginDir>/mnt/hdd/apps/gale/casualties-unknown/profiles/Default/BepInEx/plugins/dev</BepInExPluginDir>
         <DevPluginDir>$(BepInExPluginDir)/DEVELOPMENT-BUILD-$(BepInExPluginName)</DevPluginDir>
         <ThunderstoreDir>$(MSBuildProjectDirectory)/.thunderstore</ThunderstoreDir>
+
+        <RestoreAdditionalProjectSources>
+            https://api.nuget.org/v3/index.json ;
+            https://nuget.bepinex.dev/v3/index.json ;
+            https://nuget.windows10ce.com/nuget/v3/index.json
+        </RestoreAdditionalProjectSources>
     </PropertyGroup>
 
     <ItemGroup>
@@ -38,28 +44,8 @@
         <DebugType>embedded</DebugType>
     </PropertyGroup>
 
-    <!-- label src bc of nested csproj-->
-    <ItemGroup>
-        <Compile Include="..\**\*.cs"
-                 Exclude="..\.build\**;..\bin\**;..\obj\**"
-                 Link="%(RecursiveDir)%(Filename)%(Extension)"/>
-    </ItemGroup>
-
     <Target Name="DeployDebug" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug'">
         <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DevPluginDir)"/>
     </Target>
-
-    <Target Name="ThunderstorePackage" AfterTargets="Build" Condition="'$(Configuration)' == 'Release' Or '$(Configuration)' == 'Build'">
-        <PropertyGroup>
-            <DistDir>$(ThunderstoreDir)/dist</DistDir>
-            <TcliAction Condition="'$(Configuration)' == 'Release'">publish</TcliAction>
-            <TcliAction Condition="'$(Configuration)' == 'Build'">build</TcliAction>
-        </PropertyGroup>
-
-        <RemoveDir Condition="Exists('$(DistDir)')" Directories="$(DistDir)"/>
-        <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(DistDir)"/>
-
-        <Exec Command="tcli $(TcliAction) --config-path &quot;$(ThunderstoreDir)/thunderstore.toml&quot; --package-version $(Version)"/>
-    </Target>
-
+    
 </Project>
