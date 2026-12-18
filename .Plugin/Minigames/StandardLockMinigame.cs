@@ -14,7 +14,7 @@ namespace ComplexLockPicking.Minigames;
 public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Minigame
 {
     // TODO: vary chamber # to match intended container difficulty
-    private const int DebugNumChambers = 3;
+    private const int TempNumChambers = 3;
     private const float LockTurnSpeed = 50f;
     private const float LockResetSpeed = 5f;
     private const float DefaultPinSpeed = 120f;
@@ -23,9 +23,10 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private const float MaxTensionHandAngle = 30f;
     private readonly BuildingEntity _container = container;
 
-    private readonly List<int> _cwPinOrdering = new(DebugNumChambers); // TODO: link ordering to container
+    private readonly List<int> _cwPinOrdering = new(TempNumChambers); // TODO: link ordering to container
     private readonly List<Transform> _fallingPins = [];
-    private readonly List<Transform> _pinChambers = new(DebugNumChambers);
+    private readonly List<Transform> _pinChambers = new(TempNumChambers);
+    private readonly List<float> _pinDivideOffsets = new(TempNumChambers);
     private readonly int _pinProgress = 0;
     private Vector2? _clickPosition;
     private bool _hasLockPick;
@@ -47,7 +48,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
             if (_tensionHandAngle + 45 > 0)
                 directionBasedProgress = _pinProgress;
             else
-                directionBasedProgress = DebugNumChambers - _pinProgress - 1;
+                directionBasedProgress = TempNumChambers - _pinProgress - 1;
             return _pinChambers[_cwPinOrdering[directionBasedProgress]].GetChild(0);
         }
     }
@@ -71,9 +72,9 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 
         _pinWidth =
             RectTransformUtility.CalculateRelativeRectTransformBounds(game.minigameScreen, templateChamber).size.x;
-        var gap = (_lockBodyBounds.size.x - DebugNumChambers * _pinWidth) / (DebugNumChambers + 1);
+        var gap = (_lockBodyBounds.size.x - TempNumChambers * _pinWidth) / (TempNumChambers + 1);
 
-        for (var i = 0; i < DebugNumChambers; i++)
+        for (var i = 0; i < TempNumChambers; i++)
         {
             var chamber = Object.Instantiate(templateChamber, game.spawnedMiniGame).GetComponent<RectTransform>();
             chamber.localPosition = new Vector3(
@@ -82,13 +83,15 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
                 chamber.localPosition.z
             );
 
-            var keyPin = (RectTransform)chamber.GetChild(0).GetChild(0);
-            var driverPin = (RectTransform)chamber.GetChild(0).GetChild(1);
+            var bothPins = chamber.GetChild(0);
+            var keyPin = (RectTransform)bothPins.GetChild(0);
+            var driverPin = (RectTransform)bothPins.GetChild(1);
             var splitPoint = Random.Range(-0.75f, -0.3f);
             keyPin.anchorMax = new Vector2(splitPoint - SpaceBetweenKeyAndDriverPin, 1);
             driverPin.anchorMin = new Vector2(splitPoint + SpaceBetweenKeyAndDriverPin, 0);
 
             _pinChambers.Add(chamber);
+            _pinDivideOffsets.Add(bothPins.localPosition.x + driverPin.localPosition.x);
             _cwPinOrdering.Add(i);
         }
 
@@ -104,8 +107,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
             _liftedPin = _pinChambers.FirstOrDefault(chamber => _clickPosition?.x > chamber.localPosition.x
                                                                 && _clickPosition?.x <
                                                                 chamber.localPosition.x + _pinWidth)?.GetChild(0);
-            if (_liftedPin && _fallingPins.Contains(_liftedPin))
-                _fallingPins.Remove(_liftedPin);
+            _fallingPins.Remove(_liftedPin);
         }
         else if (game.handStoppedClicking)
         {
@@ -117,7 +119,14 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 
         UpdateKeyholeRotation();
 
-        if (_liftedPin != null) MovePin(_liftedPin, 1);
+        if (_liftedPin != null)
+        {
+            MovePin(_liftedPin, 1);
+            Debug.LogError(_liftedPin.localPosition.x + " " + _lockBodyBounds.max.y);
+            if (_liftedPin.localPosition.x + _pinDivideOffsets[BindingPin] >= _lockBodyBounds.max.y)
+                Debug.LogError("past shear " + Time.deltaTime);
+        }
+
         if (_fallingPins.Count > 0)
             for (var i = _fallingPins.Count - 1; i >= 0; i--)
             {
