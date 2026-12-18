@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ComplexLockPicking;
 
-public class Debug : MonoBehaviour
+public class KokiDebug : MonoBehaviour
 {
     private void Update()
     {
