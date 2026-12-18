@@ -13,18 +13,18 @@ namespace ComplexLockPicking.Minigames;
 
 public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Minigame
 {
-    // TODO: vary chambers to match intended container difficulty
+    // TODO: vary chamber # to match intended container difficulty
     private const int DebugNumChambers = 3;
     private const float LockTurnSpeed = 50f;
     private const float LockResetSpeed = 5f;
     private const float DefaultPinSpeed = 120f;
     private const float SpaceBetweenKeyAndDriverPin = 0.02f;
+    private const float MaxKeyholeTurnProgress = 5f;
+    private const float MaxTensionHandTurnProgress = 30f;
     private readonly BuildingEntity _container = container;
 
     private readonly List<int> _cwPinOrdering = new(DebugNumChambers); // TODO: link ordering to container
     private readonly List<Transform> _fallingPins = [];
-    private readonly float _maxKeyholeTurnProgress = 5f;
-    private readonly float _maxTensionHandTurnProgress = 30f;
     private readonly List<Transform> _pinChambers = new(DebugNumChambers);
     private readonly int _pinProgress = 0;
     private Vector2? _clickPosition;
@@ -37,6 +37,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private Vector3 _origPinPos;
     private float _pinWidth;
     private KeyCode _rightKeybind;
+    private float _tHandRelativeTurnProgress;
     private float _tensionHandTurnProgress = -45f;
 
     public override void Start()
@@ -122,7 +123,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     {
         var frictionCoeff = 1f;
         if (_pinChambers[_cwPinOrdering[_pinProgress]].GetChild(0) == pin) // TODO: order by turn direction
-            frictionCoeff = 1 - Mathf.Abs((-45 + Mathf.Abs(_tensionHandTurnProgress)) / _maxTensionHandTurnProgress);
+            frictionCoeff = 1 - _tHandRelativeTurnProgress / MaxTensionHandTurnProgress;
         pin.localPosition += direction * frictionCoeff * Time.deltaTime * new Vector3(DefaultPinSpeed, 0, 0);
     }
 
@@ -136,13 +137,14 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         {
             _keyholeTurnProgress += turnDirection * Time.deltaTime * LockTurnSpeed;
             _tensionHandTurnProgress += turnDirection * Time.deltaTime * LockTurnSpeed;
+            _tHandRelativeTurnProgress = Mathf.Abs(Mathf.Abs(_tensionHandTurnProgress) - 45);
         }
         else if (!_hasLockPick)
         {
             _tensionHandTurnProgress =
                 Mathf.MoveTowards(_tensionHandTurnProgress, -45f,
                     Time.deltaTime * LockResetSpeed);
-            if (Mathf.Abs(Mathf.Abs(_tensionHandTurnProgress) - 45) <= Mathf.Abs(_keyholeTurnProgress))
+            if (_tHandRelativeTurnProgress <= Mathf.Abs(_keyholeTurnProgress))
                 _keyholeTurnProgress =
                     Mathf.MoveTowards(_keyholeTurnProgress, 0f,
                         Time.deltaTime * LockResetSpeed);
@@ -151,10 +153,10 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         _lock.tensionHand.eulerAngles = new Vector3(0f, 0f, _tensionHandTurnProgress);
         _lock.keyHole.eulerAngles = new Vector3(0f, 0f, _keyholeTurnProgress);
 
-        if (Mathf.Abs(_keyholeTurnProgress) > _maxKeyholeTurnProgress)
-            _keyholeTurnProgress = _maxKeyholeTurnProgress * Math.Sign(_keyholeTurnProgress);
-        if (Mathf.Abs(Mathf.Abs(_tensionHandTurnProgress) - 45) > _maxTensionHandTurnProgress)
-            _tensionHandTurnProgress = -45f + _maxTensionHandTurnProgress * (_tensionHandTurnProgress > -45 ? 1 : -1);
+        if (Mathf.Abs(_keyholeTurnProgress) > MaxKeyholeTurnProgress)
+            _keyholeTurnProgress = MaxKeyholeTurnProgress * Math.Sign(_keyholeTurnProgress);
+        if (_tHandRelativeTurnProgress > MaxTensionHandTurnProgress)
+            _tensionHandTurnProgress = -45f + MaxTensionHandTurnProgress * (_tensionHandTurnProgress > -45 ? 1 : -1);
         if (Mathf.Abs(_keyholeTurnProgress) >= 180f)
         {
             _container?.health = 0f;
