@@ -4,6 +4,7 @@ using ComplexLockPicking.Patches;
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using Random = System.Random;
 
 namespace ComplexLockPicking.Minigames;
 
@@ -15,16 +16,13 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private const float LockTurnSpeed = 1;
     private const float LockResetSpeed = 0.1f;
 
-    // pivot of vanilla hand's Image is behind fingertip
-    private const float HandTipOffsetX = 100f;
-
     private readonly BuildingEntity _container = container;
     private Vector2? _clickPosition;
     private bool _hasLockPick;
     private KeyCode _leftKeybind;
     private StandardLock _lock;
     private Bounds _lockBodyBounds;
-    private List<Transform> _pins = new(DebugNumChambers);
+    private readonly List<Transform> _pins = new(DebugNumChambers);
     private KeyCode _rightKeybind;
     private float _turnProgress;
 
@@ -56,7 +54,10 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
                 _lockBodyBounds.center.y,
                 chamber.localPosition.z
             );
+            _pins[i] = chamber.GetChild(0);
         }
+
+        _pins.Shuffle(new Random().Next(int.MinValue, int.MaxValue));
     }
 
     public override void Update(List<RaycastResult> uiCasts)
