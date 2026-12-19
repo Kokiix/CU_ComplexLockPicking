@@ -22,11 +22,11 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private const float MaxKeyholeAngle = 5f;
     private const float MaxTensionHandAngle = 30f;
 
+    private readonly HashSet<Transform> _boundChambers = [];
     private readonly BuildingEntity _container = container;
     private readonly List<int> _cwPinOrdering = new(TempNumChambers); // TODO: link ordering to container
     private readonly List<Transform> _fallingPins = [];
     private readonly List<Transform> _pinChambers = new(TempNumChambers);
-    private readonly int _pinProgress = 0;
     private Vector2? _clickPosition;
     private bool _hasLockPick;
     private float _keyholeAngle;
@@ -35,6 +35,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private StandardLock _lock;
     private Bounds _lockBodyBounds;
     private Vector3 _origPinPos;
+    private int _pinProgress;
     private float _pinWidth;
     private KeyCode _rightKeybind;
     private float _tensionHandAngle = -45f;
@@ -102,9 +103,10 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         if (game.handStartedClicking)
         {
             _clickPosition = game.GetMousePos();
-            _liftedPin = _pinChambers.FirstOrDefault(chamber => _clickPosition?.x > chamber.localPosition.x
-                                                                && _clickPosition?.x <
-                                                                chamber.localPosition.x + _pinWidth)?.GetChild(0);
+            _liftedPin = _pinChambers.FirstOrDefault(chamber =>
+                _clickPosition?.x > chamber.localPosition.x
+                && _clickPosition?.x < chamber.localPosition.x + _pinWidth
+                && !_boundChambers.Contains(chamber))?.GetChild(0);
             _fallingPins.Remove(_liftedPin);
         }
         else if (game.handStoppedClicking)
@@ -139,12 +141,18 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         if (BindingPin == pin)
             frictionCoeff = 1 - Mathf.Abs(_tensionHandAngle + 45) / MaxTensionHandAngle;
         pin.localPosition += direction * frictionCoeff * Time.deltaTime * new Vector3(0, DefaultPinSpeed, 0);
-        
+
         var pinSplitPoint = -1 * pin.GetChild(0).localPosition.y;
         if (pin == BindingPin &&
+            frictionCoeff <= 0.25f &&
             ((prevPos < pinSplitPoint && pin.localPosition.y > pinSplitPoint) ||
              (prevPos > pinSplitPoint && pin.localPosition.y < pinSplitPoint)))
-            Debug.LogError("past shear " + Time.deltaTime);
+        {
+            _fallingPins.Remove(pin);
+            _liftedPin = null;
+            _boundChambers.Add(pin.parent);
+            _pinProgress++;
+        }
     }
 
     private void UpdateKeyholeRotation()
