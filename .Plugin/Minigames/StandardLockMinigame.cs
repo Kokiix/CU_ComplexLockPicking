@@ -19,7 +19,6 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private const float LockResetSpeed = 5f;
     private const float DefaultPinSpeed = 120f;
     private const float SpaceBetweenKeyAndDriverPin = 0.01f;
-    private const float MaxKeyholeAngle = 5f;
     private const float MaxTensionHandAngle = 30f;
 
     private readonly HashSet<Transform> _boundChambers = [];
@@ -172,13 +171,21 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
                 Mathf.MoveTowards(_tensionHandAngle, -45f,
                     Time.deltaTime * LockResetSpeed);
             if (Mathf.Abs(_tensionHandAngle + 45) <= Mathf.Abs(_keyholeAngle))
+            {
                 _keyholeAngle =
                     Mathf.MoveTowards(_keyholeAngle, 0f,
                         Time.deltaTime * LockResetSpeed);
+                if (Mathf.Abs(_keyholeAngle) < _pinProgress * 4 + 4 && _pinProgress >= 1)
+                {
+                    _pinProgress--;
+                    _boundChambers.Remove(BindingPin.parent);
+                    _fallingPins.Add(BindingPin);
+                }
+            }
         }
 
-        if (Mathf.Abs(_keyholeAngle) > MaxKeyholeAngle)
-            _keyholeAngle = MaxKeyholeAngle * Math.Sign(_keyholeAngle);
+        if (Mathf.Abs(_keyholeAngle) > _pinProgress * 4 + 4)
+            _keyholeAngle = (_pinProgress * 4 + 4) * Math.Sign(_keyholeAngle);
         if (Mathf.Abs(_tensionHandAngle + 45) > MaxTensionHandAngle)
             _tensionHandAngle = -45f + MaxTensionHandAngle * (_tensionHandAngle > -45 ? 1 : -1);
         if (Mathf.Abs(_keyholeAngle) >= 180f)
