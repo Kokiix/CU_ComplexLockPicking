@@ -561,11 +561,11 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: e59af37d4da65b8098fa2db089f91876, type: 3}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_Pivot.x
-      value: 0.25420797
+      value: 0.84
       objectReference: {fileID: 0}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_Pivot.y
-      value: 0.86340046
+      value: 0.73
       objectReference: {fileID: 0}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_AnchorMax.x
@@ -633,11 +633,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -93
+      value: 4.8881226
       objectReference: {fileID: 0}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 151
+      value: -196.48334
       objectReference: {fileID: 0}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -679,11 +679,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_Pivot.x
-      value: 0.25420797
+      value: 0.3
       objectReference: {fileID: 0}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_Pivot.y
-      value: 0.86340046
+      value: 0.81
       objectReference: {fileID: 0}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_AnchorMax.x
@@ -751,11 +751,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: -68
+      value: -0.6356201
       objectReference: {fileID: 0}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -175
+      value: -207.5492
       objectReference: {fileID: 0}
     - target: {fileID: 8043664584468977684, guid: ad93de093d157cd949ebbd4f55a633ed, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

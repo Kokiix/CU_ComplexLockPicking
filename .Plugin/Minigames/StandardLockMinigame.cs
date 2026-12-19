@@ -21,12 +21,11 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
     private const float SpaceBetweenKeyAndDriverPin = 0.01f;
     private const float MaxKeyholeAngle = 5f;
     private const float MaxTensionHandAngle = 30f;
-    private readonly BuildingEntity _container = container;
 
+    private readonly BuildingEntity _container = container;
     private readonly List<int> _cwPinOrdering = new(TempNumChambers); // TODO: link ordering to container
     private readonly List<Transform> _fallingPins = [];
     private readonly List<Transform> _pinChambers = new(TempNumChambers);
-    private readonly List<float> _pinDivideOffsets = new(TempNumChambers);
     private readonly int _pinProgress = 0;
     private Vector2? _clickPosition;
     private bool _hasLockPick;
@@ -79,7 +78,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
             var chamber = Object.Instantiate(templateChamber, game.spawnedMiniGame).GetComponent<RectTransform>();
             chamber.localPosition = new Vector3(
                 _lockBodyBounds.min.x + gap + i * (_pinWidth + gap),
-                _lockBodyBounds.center.y + _lockBodyBounds.size.y + 20,
+                _lockBodyBounds.center.y + _lockBodyBounds.size.y / 2, // TODO: fix gap/scaling
                 chamber.localPosition.z
             );
 
@@ -91,7 +90,6 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
             driverPin.anchorMin = new Vector2(0.2f, splitPoint + SpaceBetweenKeyAndDriverPin);
 
             _pinChambers.Add(chamber);
-            _pinDivideOffsets.Add(bothPins.localPosition.x + driverPin.localPosition.x);
             _cwPinOrdering.Add(i);
         }
 
@@ -120,9 +118,7 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
         UpdateKeyholeRotation();
 
         if (_liftedPin != null) MovePin(_liftedPin, 1);
-        // Debug.LogError(_liftedPin.localPosition.x + " " + _lockBodyBounds.max.y);
-        // if (_liftedPin.localPosition.x + _pinDivideOffsets[BindingPin] >= _lockBodyBounds.max.y)
-        //     Debug.LogError("past shear " + Time.deltaTime);
+
         if (_fallingPins.Count > 0)
             for (var i = _fallingPins.Count - 1; i >= 0; i--)
             {
@@ -138,10 +134,17 @@ public class StandardLockMinigame([CanBeNull] BuildingEntity container) : Miniga
 
     private void MovePin(Transform pin, int direction)
     {
+        var prevPos = pin.localPosition.y;
         var frictionCoeff = 1f;
         if (BindingPin == pin)
             frictionCoeff = 1 - Mathf.Abs(_tensionHandAngle + 45) / MaxTensionHandAngle;
         pin.localPosition += direction * frictionCoeff * Time.deltaTime * new Vector3(0, DefaultPinSpeed, 0);
+        
+        var pinSplitPoint = -1 * pin.GetChild(0).localPosition.y;
+        if (pin == BindingPin &&
+            ((prevPos < pinSplitPoint && pin.localPosition.y > pinSplitPoint) ||
+             (prevPos > pinSplitPoint && pin.localPosition.y < pinSplitPoint)))
+            Debug.LogError("past shear " + Time.deltaTime);
     }
 
     private void UpdateKeyholeRotation()
